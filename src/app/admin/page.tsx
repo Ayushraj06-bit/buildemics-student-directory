@@ -24,7 +24,9 @@ export default async function AdminPage() {
           No profiles yet.
         </p>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-3xl border border-line/70 bg-white shadow-card">
+        <div className="relative mt-6 overflow-x-auto rounded-3xl border border-line/70 bg-white shadow-card">
+          {/* relative: contains the rows' absolutely positioned sr-only labels, which otherwise
+              escape this scroll box and widen the whole page on phones. */}
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-line bg-lavender">
               <tr>
