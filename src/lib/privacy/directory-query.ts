@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { publicProfileWhere } from "./public-profile";
+import { cleanText } from "@/lib/validation/sanitize";
 
 /** Query params of /students, validated. Unknown or invalid values are dropped, not errors. */
 const tokenSchema = z.string().trim().min(1).max(50);
@@ -17,7 +18,8 @@ export type DirectoryFilters = {
 
 function pick(v: unknown): string | undefined {
   const s = Array.isArray(v) ? v[0] : v;
-  return typeof s === "string" ? s : undefined;
+  // Strip control characters first: a NUL byte (?q=a%00b) makes Postgres reject the query.
+  return typeof s === "string" ? cleanText(s, 1000) : undefined;
 }
 
 export function parseDirectoryParams(params: Record<string, unknown>): DirectoryFilters {

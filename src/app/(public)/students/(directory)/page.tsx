@@ -70,7 +70,9 @@ export default async function StudentsPage({ searchParams }: Props) {
 
   let limited: string | null = null;
   if (f.q) {
-    const rl = await rateLimit("search", await clientIp());
+    // Search only reads public data, so if the limiter's Redis is unreachable we serve results
+    // instead of failing the whole page. Uploads, AI and login stay fail-closed.
+    const rl = await rateLimit("search", await clientIp()).catch(() => ({ success: true, retryAfterSec: 0 }));
     if (!rl.success) limited = formatRetry(rl.retryAfterSec);
   }
 

@@ -122,4 +122,11 @@ describe("directory query", () => {
       page: 1,
     });
   });
+
+  it("strips control characters (a NUL byte would make Postgres reject the query)", () => {
+    const f = parseDirectoryParams({ q: "cli\u0000mate\u0007", skill: "Py\u0000thon", tag: "\u0000" });
+    expect(f.q).toBe("climate");
+    expect(f.skill).toBe("Python");
+    expect(f.tag).toBeUndefined(); // empty after cleaning
+  });
 });
