@@ -25,7 +25,7 @@ export const serverSchema = z.object({
   EMAIL_FROM: z.string().min(3),
   BLOB_READ_WRITE_TOKEN: z.string().min(1),
   AI_API_KEY: z.string().min(1),
-  /** e.g. "gemini-2.5-flash" or "gpt-4.1-mini"; provider is inferred from the name. */
+  /** e.g. "gemini-3.5-flash-lite" or "gpt-4.1-mini"; provider is inferred from the name. */
   AI_MODEL: z.string().min(1),
   /** e.g. "gemini-embedding-001" or "text-embedding-3-small" (stored as 1536 dims). */
   EMBEDDING_MODEL: z.string().min(1),

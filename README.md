@@ -68,7 +68,7 @@ Checks: `npm run lint && npm run typecheck && npm test`. Smoke test (needs a run
 2. In the Vercel project: add a **Blob** store (sets `BLOB_READ_WRITE_TOKEN`) and an **Upstash Redis** integration (sets `UPSTASH_REDIS_REST_URL/TOKEN`).
 3. **Google OAuth** (console.cloud.google.com → Credentials → OAuth client, Web): authorised redirect URI `https://<domain>/api/auth/callback/google`. Add it for the production domain on day 1.
 4. **Resend**: verify a sending domain, create an API key → `AUTH_RESEND_KEY`, set `EMAIL_FROM`.
-5. **AI**: Google AI Studio key → `AI_API_KEY`, `AI_MODEL=gemini-2.5-flash`, `EMBEDDING_MODEL=gemini-embedding-001` (or OpenAI: `gpt-4.1-mini` / `text-embedding-3-small`).
+5. **AI**: Google AI Studio key → `AI_API_KEY`, `AI_MODEL=gemini-3.5-flash-lite`, `EMBEDDING_MODEL=gemini-embedding-001` (or OpenAI: `gpt-4.1-mini` / `text-embedding-3-small`).
 6. `AUTH_SECRET` (`npx auth secret`) and `NEXT_PUBLIC_SITE_URL=https://<domain>`.
 7. Deploy. The `vercel-build` script validates env vars, runs `prisma migrate deploy`, then builds. A missing variable fails the build with a clear message.
 8. Seed once from your machine against Neon: `DATABASE_URL=… DIRECT_URL=… npm run db:seed`.
