@@ -44,7 +44,7 @@ Business rules live in `src/lib`, never in components. ESLint blocks Prisma impo
 
 ## Setup
 
-Requirements: Node 20.9+, a Postgres 16 database with the `vector` and `pg_trgm` extensions (Neon has both).
+Requirements: Node 22.12+, a Postgres 16 database with the `vector` and `pg_trgm` extensions (Neon has both).
 
 ```bash
 npm install
@@ -131,7 +131,7 @@ Verify: `curl -A GPTBot https://<domain>/students/<slug>` shows the profile text
 - Acting user always from the session; `.strict()` Zod schemas reject unknown keys (`role`, `isBuildemicsResearcher`, `userId`…), so mass assignment fails loudly (tested).
 - https-only links; React escaping; the only `dangerouslySetInnerHTML` is JSON-LD via `safeJsonLd()`.
 - Rate limits (Upstash): magic links 3/15 min per email and per IP, uploads 10/h, AI generation 5/h, search 60/min per IP.
-- Headers: CSP, HSTS (preload), nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options DENY, no `X-Powered-By`, no CORS headers. CSP is static (not nonce-based); see the comment in `next.config.ts`.
+- Headers: CSP (with upgrade-insecure-requests in production), HSTS (preload), nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options DENY, Cross-Origin-Opener-Policy same-origin, no `X-Powered-By`, no CORS headers. CSP is static (not nonce-based); see the comment in `next.config.ts`.
 - Errors: friendly boundaries, no stack traces or Prisma messages in responses, no PII in logs (AI logs only model + timing).
 - Env validated at build and boot; secrets never `NEXT_PUBLIC_`; every server module imports `server-only`.
 - CI: lint, typecheck, unit tests, gitleaks, `npm audit --omit=dev --audit-level=high`; Dependabot weekly.
