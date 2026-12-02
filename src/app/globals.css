@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/*
+ * Brand tokens (from the brief; look follows buildemics.com). Purple is an
+ * ACCENT: spark on buttons, links, eyebrows and the highlighted phrase of a
+ * headline. Pages sit on chalk with white cards; no purple page backgrounds.
+ */
+@theme {
+  --color-spark: #5c1fd0;
+  --color-deep: #2f1aa3;
+  --color-lilac: #ba8cee;
+  --color-ink: #252829;
+  --color-chalk: #f1f5f6;
+  --color-lavender: #f4f2ff;
+  --color-muted: #5b6164; /* ink at reduced emphasis; 6.3:1 on white */
+  --color-line: #e2e6ea;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Soft card shadow, as on buildemics.com. */
+  --shadow-card: 0 1px 2px rgba(37, 40, 41, 0.04), 0 8px 24px -12px rgba(37, 40, 41, 0.12);
+  --shadow-card-hover: 0 2px 4px rgba(37, 40, 41, 0.05), 0 16px 32px -12px rgba(47, 26, 163, 0.22);
+
+  /* Type scale 14 / 16 / 20 / 28 / 40 */
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-xl: 1.25rem;
+  --text-3xl: 1.75rem;
+  --text-5xl: 2.5rem;
+}
+
+@layer base {
+  /* Bold, tightly set headlines like buildemics.com. */
+  h1,
+  h2 {
+    letter-spacing: -0.025em;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-chalk);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-spark);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
