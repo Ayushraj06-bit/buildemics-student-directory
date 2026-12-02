@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth/guards";
+import { emailLoginEnabled } from "@/lib/auth/auth";
 import { signInWithGoogle } from "./actions";
 import { MagicLinkForm } from "./magic-link-form";
 
@@ -50,10 +51,14 @@ export default async function LoginPage({ searchParams }: Props) {
                 Continue with Google
               </button>
             </form>
-            <div className="my-6 flex items-center gap-3 text-sm text-muted">
-              <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
-            </div>
-            <MagicLinkForm />
+            {emailLoginEnabled && (
+              <>
+                <div className="my-6 flex items-center gap-3 text-sm text-muted">
+                  <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+                </div>
+                <MagicLinkForm />
+              </>
+            )}
           </>
         )}
       </div>

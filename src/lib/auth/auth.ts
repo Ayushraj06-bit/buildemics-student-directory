@@ -12,8 +12,11 @@ declare module "next-auth" {
   }
 }
 
+/** The email magic link is offered only when Resend is configured. */
+export const emailLoginEnabled = !!(env.AUTH_RESEND_KEY && env.EMAIL_FROM);
+
 /**
- * Auth.js: Google OAuth + email magic link (Resend). No passwords are stored
+ * Auth.js: Google OAuth + optional email magic link (Resend). No passwords are stored
  * anywhere, so there is nothing to hash or leak. (If a password login is ever
  * added: argon2id via a maintained library, plus a lockout.)
  *
@@ -27,7 +30,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
   providers: [
     Google({ clientId: env.AUTH_GOOGLE_ID, clientSecret: env.AUTH_GOOGLE_SECRET }),
-    Resend({ apiKey: env.AUTH_RESEND_KEY, from: env.EMAIL_FROM }),
+    ...(emailLoginEnabled ? [Resend({ apiKey: env.AUTH_RESEND_KEY, from: env.EMAIL_FROM })] : []),
   ],
   pages: { signIn: "/login", verifyRequest: "/login?sent=1", error: "/login" },
   callbacks: {

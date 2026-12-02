@@ -21,8 +21,10 @@ export const serverSchema = z.object({
   AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters (run: npx auth secret)"),
   AUTH_GOOGLE_ID: z.string().min(1),
   AUTH_GOOGLE_SECRET: z.string().min(1),
-  AUTH_RESEND_KEY: z.string().min(1),
-  EMAIL_FROM: z.string().min(3),
+  // Optional: the email magic link is offered only when both are set (Resend
+  // delivers to other people only from a verified domain). Google always works.
+  AUTH_RESEND_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().optional(),
   BLOB_READ_WRITE_TOKEN: z.string().min(1),
   AI_API_KEY: z.string().min(1),
   /** e.g. "gemini-3.5-flash-lite" or "gpt-4.1-mini"; provider is inferred from the name. */

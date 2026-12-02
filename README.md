@@ -3,7 +3,7 @@
 A consent-first directory of Buildemics school students that AI search engines can read and cite. Students sign in, opt in, upload a resume and/or projects, review an AI-drafted profile, and publish. Anyone can browse, search and filter profile cards; every card has its own server-rendered URL with structured data.
 
 - **Live:** https://buildemics-student-hub.vercel.app
-- **Test login:** sign up with any Google account or email magic link (open signup). Reviewer demo account: `<demo email>` _(create a dedicated account; never a personal one)_
+- **Test login:** sign up with any Google account (open signup). The email magic link appears on the login page once Resend is configured (see Deploying, step 4). Reviewer demo account: `<demo email>` _(create a dedicated account; never a personal one)_
 
 ## Architecture
 
@@ -67,7 +67,7 @@ Checks: `npm run lint && npm run typecheck && npm test`. Smoke test (needs a run
 1. Create a **Neon** project; copy the pooled URL → `DATABASE_URL` and the direct URL → `DIRECT_URL` (both with `sslmode=require`).
 2. In the Vercel project: add a **Blob** store (sets `BLOB_READ_WRITE_TOKEN`) and an **Upstash Redis** integration (sets `UPSTASH_REDIS_REST_URL/TOKEN`).
 3. **Google OAuth** (console.cloud.google.com → Credentials → OAuth client, Web): authorised redirect URI `https://<domain>/api/auth/callback/google`. Add it for the production domain on day 1.
-4. **Resend**: verify a sending domain, create an API key → `AUTH_RESEND_KEY`, set `EMAIL_FROM`.
+4. **Resend** (optional): verify a sending domain, create an API key → `AUTH_RESEND_KEY`, set `EMAIL_FROM`. The email sign-in option is shown only when both are set.
 5. **AI**: Google AI Studio key → `AI_API_KEY`, `AI_MODEL=gemini-3.5-flash-lite`, `EMBEDDING_MODEL=gemini-embedding-001` (or OpenAI: `gpt-4.1-mini` / `text-embedding-3-small`).
 6. `AUTH_SECRET` (`npx auth secret`) and `NEXT_PUBLIC_SITE_URL=https://<domain>`.
 7. Deploy. The `vercel-build` script validates env vars, runs `prisma migrate deploy`, then builds. A missing variable fails the build with a clear message.
@@ -126,7 +126,7 @@ Verify: `curl -A GPTBot https://<domain>/students/<slug>` shows the profile text
 
 ## Security
 
-- Auth.js (Google + magic link, no passwords), database sessions (httpOnly, sameSite=lax, secure on HTTPS).
+- Auth.js (Google + optional email magic link, no passwords), database sessions (httpOnly, sameSite=lax, secure on HTTPS).
 - Guards in every server page, Server Action and Route Handler; `proxy.ts` is only a convenience redirect.
 - Acting user always from the session; `.strict()` Zod schemas reject unknown keys (`role`, `isBuildemicsResearcher`, `userId`…), so mass assignment fails loudly (tested).
 - https-only links; React escaping; the only `dangerouslySetInnerHTML` is JSON-LD via `safeJsonLd()`.
