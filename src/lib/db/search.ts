@@ -14,7 +14,8 @@ export function looksSemantic(q: string): boolean {
 
 type Scored = { id: string; score: number };
 
-async function keywordSearch(q: string): Promise<Scored[]> {
+/** Full-text match; `fuzzy` adds trigram similarity so short queries survive typos ("pyton"). */
+async function keywordSearch(q: string, fuzzy = true): Promise<Scored[]> {
   return prisma.$queryRaw<Scored[]>`
     SELECT id,
            (ts_rank(to_tsvector('english', "searchText"), websearch_to_tsquery('english', ${q}))
@@ -22,7 +23,7 @@ async function keywordSearch(q: string): Promise<Scored[]> {
     FROM "Profile"
     WHERE "directoryConsent" = true AND status = 'PUBLISHED'
       AND (to_tsvector('english', "searchText") @@ websearch_to_tsquery('english', ${q})
-           OR word_similarity(${q}, "searchText") > 0.35)
+           OR (${fuzzy} AND word_similarity(${q}, "searchText") > 0.35))
     ORDER BY score DESC
     LIMIT 200`;
 }
@@ -61,14 +62,15 @@ export function blend(keyword: Scored[], semantic: Scored[], margin = 0.04): str
 }
 
 export async function searchProfileIds(q: string): Promise<{ ids: string[]; mode: "keyword" | "semantic" }> {
-  const keyword = await keywordSearch(q);
-  if (!looksSemantic(q)) return { ids: keyword.map((k) => k.id), mode: "keyword" };
+  if (!looksSemantic(q)) return { ids: (await keywordSearch(q)).map((k) => k.id), mode: "keyword" };
   try {
-    const semantic = await semanticSearch(q);
-    return { ids: blend(keyword, semantic), mode: "semantic" };
+    // Long queries: fuzzy trigram matching is noise ("students who know python" fuzzy-matches
+    // students without Python), so only real full-text hits join the semantic matches.
+    const [exact, semantic] = await Promise.all([keywordSearch(q, false), semanticSearch(q)]);
+    return { ids: blend(exact, semantic), mode: "semantic" };
   } catch {
-    // Embedding failed or timed out: fall back silently to keyword results.
-    return { ids: keyword.map((k) => k.id), mode: "keyword" };
+    // Embedding failed or timed out: fall back silently to (fuzzy) keyword results.
+    return { ids: (await keywordSearch(q)).map((k) => k.id), mode: "keyword" };
   }
 }
 
