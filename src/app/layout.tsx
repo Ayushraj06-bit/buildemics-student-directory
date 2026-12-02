@@ -75,6 +75,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </a>
               </li>
               <li>
+                <Link href="/privacy" className="hover:text-white">
+                  Privacy
+                </Link>
+              </li>
+              <li>
                 <a href="/sitemap.xml" className="hover:text-white">
                   Sitemap
                 </a>
