@@ -14,7 +14,7 @@ flowchart LR
   C[AI crawlers<br/>GPTBot, ClaudeBot…] -->|HTML, no JS| PU
   subgraph Next.js on Vercel
     PR[Private routes<br/>/dashboard, /dashboard/review, /admin<br/>Server Actions check the session]
-    PU[Public routes, SSR/ISR<br/>/students, /students/slug, .md, OG image<br/>sitemap.xml, robots.txt, llms.txt, llms-full.txt]
+    PU[Public routes, SSR per request<br/>/students, /students/slug, .md, OG image<br/>sitemap.xml, robots.txt, llms.txt, llms-full.txt]
   end
   PR -->|extract| LLM[LLM API<br/>schema-locked JSON]
   PR -->|direct upload, private| B[Vercel Blob]
@@ -96,7 +96,7 @@ The AI writes a **draft only**; nothing reaches the public page until the studen
 
 ## LLM indexing
 
-Required: server-rendered profile pages (ISR, revalidated on publish/unpublish/consent change), clean URLs (`/students/<slug>`, `/students?skill=Python&grade=11`), `schema.org/Person` JSON-LD per profile, `/sitemap.xml`, `/llms.txt`, `/robots.txt`.
+Required: server-rendered profile pages (rendered per request, so a consent change applies to the very next request), clean URLs (`/students/<slug>`, `/students?skill=Python&grade=11`), `schema.org/Person` JSON-LD per profile, `/sitemap.xml`, `/llms.txt`, `/robots.txt`.
 
 **What else we did:**
 
@@ -131,15 +131,15 @@ Verify: `curl -A GPTBot https://<domain>/students/<slug>` shows the profile text
 - Acting user always from the session; `.strict()` Zod schemas reject unknown keys (`role`, `isBuildemicsResearcher`, `userId`…), so mass assignment fails loudly (tested).
 - https-only links; React escaping; the only `dangerouslySetInnerHTML` is JSON-LD via `safeJsonLd()`.
 - Rate limits (Upstash): magic links 3/15 min per email and per IP, uploads 10/h, AI generation 5/h, search 60/min per IP.
-- Headers: CSP, HSTS (preload), nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options DENY, no `X-Powered-By`, no CORS headers. CSP is static (not nonce-based) so profile pages stay ISR-cacheable; see the comment in `next.config.ts`.
+- Headers: CSP, HSTS (preload), nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options DENY, no `X-Powered-By`, no CORS headers. CSP is static (not nonce-based); see the comment in `next.config.ts`.
 - Errors: friendly boundaries, no stack traces or Prisma messages in responses, no PII in logs (AI logs only model + timing).
 - Env validated at build and boot; secrets never `NEXT_PUBLIC_`; every server module imports `server-only`.
 - CI: lint, typecheck, unit tests, gitleaks, `npm audit --omit=dev --audit-level=high`; Dependabot weekly.
 
 ## Trade-offs
 
-- **CSP uses `'unsafe-inline'` for scripts/styles** to keep ISR; mitigated by React escaping and `safeJsonLd()`.
-- **Directory page renders dynamically** (filters live in the URL); profile pages, sitemap and llms files are ISR. Consent changes revalidate them in the same request.
+- **CSP uses `'unsafe-inline'` for scripts/styles** because Next.js injects inline bootstrap code; mitigated by React escaping and `safeJsonLd()`.
+- **Public pages render per request, not ISR.** Tested on Vercel: after an on-demand revalidation an ISR page can still be served once, stale, so a profile could stay visible for a moment after its student withdrew consent. Rendering per request costs one indexed query per view (database and functions share a region) and makes consent changes apply on the very next request, for the directory, profile, OG image, `.md`, sitemap and both llms files.
 - **Old-slug redirects are 308**, not 301: Next.js's `permanentRedirect()` uses 308; a literal 301 would need a DB lookup in the proxy on every request.
 - **Semantic search** (pgvector, 0.6 semantic + 0.4 keyword) only kicks in for 3+ word or question-like queries and silently falls back to keyword search if the embedding call fails or takes > 2 s.
 - **UI primitives** are small local shadcn-style components (Tailwind + brand tokens) rather than the shadcn CLI output, to keep the bundle and dependency list small.

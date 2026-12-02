@@ -4,7 +4,8 @@ import { SLUG_RE } from "@/lib/slug";
 import { siteUrl } from "@/env";
 
 // Served at /students/<slug>.md via a rewrite in next.config.ts.
-export const revalidate = 3600;
+// Consent-gated data: render per request so a withdrawn profile disappears at once.
+export const dynamic = "force-dynamic";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

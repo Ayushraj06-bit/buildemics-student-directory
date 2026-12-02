@@ -114,11 +114,6 @@ export async function listAllPublicProfiles(): Promise<PublicProfile[]> {
   return rows.map(toPublicProfile);
 }
 
-export async function listPublicSlugs(): Promise<string[]> {
-  const rows = await prisma.profile.findMany({ where: publicProfileWhere(), select: { slug: true }, take: 1000 });
-  return rows.map((r) => r.slug);
-}
-
 export type Facets = { skills: string[]; subjects: string[]; tags: string[]; grades: number[] };
 
 /** Filter chip options, built from the public DTO so hidden grades never show up. */

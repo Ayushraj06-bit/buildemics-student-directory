@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 import { listAllPublicProfiles } from "@/lib/db/public";
 import { siteUrl } from "@/env";
 
-export const revalidate = 3600;
+// Consent-gated data: render per request so a withdrawn profile disappears at once.
+export const dynamic = "force-dynamic";
 
 /** Consented + published profiles only (via publicProfileWhere). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

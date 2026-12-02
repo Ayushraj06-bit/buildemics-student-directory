@@ -2,7 +2,8 @@ import { listAllPublicProfiles } from "@/lib/db/public";
 import { mdEscape, SITE_SUMMARY } from "@/lib/seo/markdown";
 import { siteUrl } from "@/env";
 
-export const revalidate = 3600;
+// Consent-gated data: render per request so a withdrawn profile disappears at once.
+export const dynamic = "force-dynamic";
 
 /** llmstxt.org format: title, summary, then links to every public profile's Markdown. */
 export async function GET() {

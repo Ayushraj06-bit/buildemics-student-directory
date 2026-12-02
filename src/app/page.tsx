@@ -2,7 +2,8 @@ import Link from "next/link";
 import { listPublicProfiles } from "@/lib/db/public";
 import { StudentCard } from "@/components/student-bits";
 
-export const revalidate = 3600;
+// Consent-gated data: render per request so a withdrawn profile disappears at once.
+export const dynamic = "force-dynamic";
 
 const steps = [
   ["Consent first", "Profiles are private by default. Students opt in, and can opt out in one click."],

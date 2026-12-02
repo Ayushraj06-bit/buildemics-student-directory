@@ -118,9 +118,8 @@ describe("public data layer", async () => {
     for (const r of [browse, search]) expect(r.profiles.map((p) => p.slug)).toEqual(["visible"]);
   });
 
-  it("sitemap/llms sources and slugs only include public profiles", async () => {
+  it("sitemap/llms sources only include public profiles", async () => {
     expect((await pub.listAllPublicProfiles()).map((p) => p.slug)).toEqual(["visible"]);
-    expect(await pub.listPublicSlugs()).toEqual(["visible"]);
     const facets = await pub.getDirectoryFacets();
     expect(facets.grades).toEqual([10]);
   });

@@ -6,7 +6,8 @@ import { SLUG_RE } from "@/lib/slug";
 export const alt = "Buildemics student profile";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const revalidate = 3600;
+// Consent-gated data: render per request so a withdrawn profile disappears at once.
+export const dynamic = "force-dynamic";
 
 /** 1200×630 card drawn ONLY from the public DTO, so hidden fields are never drawn. */
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {

@@ -3,10 +3,8 @@ import type { NextConfig } from "next";
 /**
  * Content-Security-Policy.
  *
- * Trade-off: public profile pages are statically generated and cached (ISR) so
- * they are fast for people and AI crawlers. A nonce-based CSP would need a fresh
- * nonce per request, which forces every page into dynamic rendering and kills
- * that cache. So we use a static policy: scripts and styles may only come from
+ * A static policy (no per-request nonce to thread through the proxy into every
+ * inline script): scripts and styles may only come from
  * our own origin, with 'unsafe-inline' because Next.js injects inline bootstrap
  * scripts and styles that cannot be hashed ahead of time. Everything else
  * (objects, framing, base URI, form targets, outbound connections) is locked to
@@ -38,7 +36,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // Classic ISR + revalidatePath model (see README: "Caching").
+  // Classic route segment config; consent-gated public routes use dynamic = "force-dynamic".
   cacheComponents: false,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,

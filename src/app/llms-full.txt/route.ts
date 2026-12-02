@@ -2,7 +2,8 @@ import { listAllPublicProfiles } from "@/lib/db/public";
 import { profileMarkdown, SITE_SUMMARY } from "@/lib/seo/markdown";
 import { siteUrl } from "@/env";
 
-export const revalidate = 3600;
+// Consent-gated data: render per request so a withdrawn profile disappears at once.
+export const dynamic = "force-dynamic";
 
 /** Every public profile in one Markdown file, for single-fetch ingestion. */
 export async function GET() {

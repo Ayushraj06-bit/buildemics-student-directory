@@ -1,25 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getPublicProfileBySlug, listPublicSlugs, resolveSlugRedirect } from "@/lib/db/public";
+import { getPublicProfileBySlug, resolveSlugRedirect } from "@/lib/db/public";
 import { profilePageJsonLd, safeJsonLd } from "@/lib/seo/jsonld";
 import { SLUG_RE } from "@/lib/slug";
 import { siteUrl } from "@/env";
 import { Avatar, ResearcherBadge } from "@/components/student-bits";
 import { ShareButton } from "./share-button";
 
-// ISR: statically generated, refreshed hourly and on every publish/unpublish/
-// consent change via revalidatePath. Unknown slugs render on demand.
-export const revalidate = 3600;
-export const dynamicParams = true;
-
-export async function generateStaticParams() {
-  try {
-    return (await listPublicSlugs()).map((slug) => ({ slug }));
-  } catch {
-    return []; // DB unreachable at build: pages render on first request instead.
-  }
-}
+// Rendered per request, never from a cache: on Vercel an ISR page could still be
+// served once, stale, after the student turned consent off. Still full SSR HTML
+// for crawlers; the consent check runs on every view.
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
