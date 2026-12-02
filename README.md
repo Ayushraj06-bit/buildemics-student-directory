@@ -2,7 +2,7 @@
 
 A consent-first directory of Buildemics school students that AI search engines can read and cite. Students sign in, opt in, upload a resume and/or projects, review an AI-drafted profile, and publish. Anyone can browse, search and filter profile cards; every card has its own server-rendered URL with structured data.
 
-- **Live:** `https://<your-deployment>.vercel.app` _(add after deploying)_
+- **Live:** https://buildemics-student-hub.vercel.app
 - **Test login:** sign up with any Google account or email magic link (open signup). Reviewer demo account: `<demo email>` _(create a dedicated account; never a personal one)_
 
 ## Architecture
