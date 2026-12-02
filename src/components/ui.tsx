@@ -46,25 +46,6 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return <textarea className={cn(field, className)} {...props} />;
 }
 
-export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
-  return (
-    <div className={cn("rounded-3xl border border-line/70 bg-white p-5 shadow-card sm:p-6", className)}>{children}</div>
-  );
-}
-
-export function Chip({ children, active = false }: { children: React.ReactNode; active?: boolean }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full border px-3 py-0.5 text-sm",
-        active ? "border-spark bg-spark text-white" : "border-line bg-lavender text-ink",
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
 export function ErrorText({ children }: { children?: React.ReactNode }) {
   if (!children) return null;
   return (
