@@ -22,6 +22,7 @@ export function ResearcherRow({
   const [pending, start] = useTransition();
 
   function save(nextFlag: boolean, nextProgramme: string) {
+    const before = flag; // value at click time, so a failed save reverts to it (not to page-load state)
     setMsg(undefined);
     start(async () => {
       const res = await setResearcherAction({
@@ -30,7 +31,7 @@ export function ResearcherRow({
         programmeName: nextProgramme || null,
       });
       if (!res.ok) {
-        setFlag(initialFlag);
+        setFlag(before);
         setMsg(res.error);
       } else setMsg("Saved");
     });
