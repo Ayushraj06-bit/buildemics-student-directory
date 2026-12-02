@@ -57,7 +57,40 @@ describe("search ranking", () => {
         { id: "weak", score: 0.1 },
       ],
     );
-    expect(ids).toEqual(["sem", "kw"]); // 0.54 vs 0.40; "weak" is below the similarity floor
+    expect(ids).toEqual(["sem", "kw"]); // 0.54 vs 0.40; "weak" is far below the best match
+  });
+  // Real gemini-embedding-001 similarities measured on the seed profiles.
+  const sem = (pairs: [string, number][]) => pairs.map(([id, score]) => ({ id, score }));
+  it("keeps the cluster of clearly best semantic matches", () => {
+    const climate = sem([
+      ["aarav", 0.611],
+      ["ananya", 0.586],
+      ["sara", 0.573],
+      ["rohan", 0.548],
+      ["kabir", 0.516],
+      ["meera", 0.514],
+      ["zara", 0.507],
+      ["dev", 0.486],
+      ["ishita", 0.483],
+      ["vihaan", 0.472],
+    ]);
+    expect(blend([], climate)).toEqual(["aarav", "ananya", "sara"]);
+  });
+  it("returns no semantic-only matches when nothing stands out", () => {
+    const poetry = sem([
+      ["rohan", 0.556],
+      ["meera", 0.541],
+      ["zara", 0.539],
+      ["aarav", 0.538],
+      ["dev", 0.531],
+      ["kabir", 0.53],
+      ["vihaan", 0.526],
+      ["ananya", 0.525],
+      ["sara", 0.505],
+      ["ishita", 0.495],
+    ]);
+    expect(blend([], poetry)).toEqual([]);
+    expect(blend([{ id: "zara", score: 2 }], poetry)).toEqual(["zara"]); // keyword hits always stay
   });
 });
 

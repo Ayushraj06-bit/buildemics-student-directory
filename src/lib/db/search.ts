@@ -37,13 +37,24 @@ async function semanticSearch(q: string): Promise<Scored[]> {
     LIMIT 100`;
 }
 
-/** Blend: 0.6 semantic + 0.4 keyword (keyword normalised to 0..1). */
-export function blend(keyword: Scored[], semantic: Scored[], minSimilarity = 0.35): string[] {
+/**
+ * Blend: 0.6 semantic + 0.4 keyword (keyword normalised to 0..1).
+ * Gemini similarities are compressed (~0.4–0.7 for everything), so a fixed floor
+ * lets every profile through. A semantic-only hit counts when it is within
+ * `margin` of the best match AND the best match clearly beats the median profile;
+ * a flat spread means nothing really matched.
+ * ponytail: margin calibrated on gemini-embedding-001 @1536 dims against the seed
+ * profiles; re-measure if EMBEDDING_MODEL changes.
+ */
+export function blend(keyword: Scored[], semantic: Scored[], margin = 0.04): string[] {
   const maxK = Math.max(1e-9, ...keyword.map((k) => k.score));
   const scores = new Map<string, number>();
   for (const k of keyword) scores.set(k.id, 0.4 * (k.score / maxK));
+  const sims = semantic.map((s) => s.score).sort((a, b) => b - a);
+  const top = sims[0] ?? 0;
+  const signal = top - (sims[Math.floor(sims.length / 2)] ?? top) >= margin;
   for (const s of semantic) {
-    if (s.score < minSimilarity && !scores.has(s.id)) continue;
+    if (!(signal && s.score >= top - margin) && !scores.has(s.id)) continue;
     scores.set(s.id, (scores.get(s.id) ?? 0) + 0.6 * s.score);
   }
   return [...scores.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
