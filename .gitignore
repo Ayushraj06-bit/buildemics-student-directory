@@ -15,11 +15,11 @@
 next-env.d.ts
 *.tsbuildinfo
 
-# env & secrets (never commit)
-.env
-.env*.local
-.env.production
+# env & secrets (never commit): every .env* file except the committed example
+.env*
+!.env.example
 *.pem
+*.key
 
 # vercel
 .vercel
